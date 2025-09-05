@@ -1,14 +1,14 @@
 import React, { useState } from "react";
 import axios from "axios";
 
-export default function TwitterDownloader() {
+export default function InstagramDownloader() {
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
   const [videoSrc, setVideoSrc] = useState("");
 
   const handleDownload = async () => {
     if (!url) {
-      setError("Please enter a Twitter/X URL");
+      setError("Please enter an Instagram URL");
       return;
     }
     setError("");
@@ -17,28 +17,22 @@ export default function TwitterDownloader() {
     try {
       const options = {
         method: "GET",
-        url: "https://twitter-downloader-download-twitter-videos-gifs-and-images.p.rapidapi.com/tweetgrab",
+        url: "https://instagram-downloader-download-instagram-reels-videos.p.rapidapi.com/post.php",
         params: { url },
         headers: {
           "x-rapidapi-key": "b40832e3f5msh13eb64b9d2f38aap1e2d2djsn39dd5e2ceec0",
-          "x-rapidapi-host":
-            "twitter-downloader-download-twitter-videos-gifs-and-images.p.rapidapi.com",
+          "x-rapidapi-host": "instagram-downloader-download-instagram-reels-videos.p.rapidapi.com",
         },
       };
 
       const response = await axios.request(options);
       console.log("API Response:", response.data);
 
-      // ✅ Extract video variants
-      const variants = response.data?.media?.video?.variants || [];
-
-      // ✅ Pick the first MP4 link (ignoring HLS)
-      const mp4 = variants.find((v) => v.type === "video/mp4");
-
-      if (mp4) {
-        setVideoSrc(mp4.src);
+      const data = response.data?.data?.[0];
+      if (data?.download) {
+        setVideoSrc(data.download);
       } else {
-        setError("No downloadable video found. Try another URL.");
+        setError("No video found. Try another Instagram URL.");
       }
     } catch (err) {
       console.error(err);
@@ -60,13 +54,14 @@ export default function TwitterDownloader() {
       }}
     >
       <h1 style={{ fontSize: "2rem", fontWeight: "bold", color: "#fff" }}>
-        Twitter/X Video Downloader
+        Instagram Video Downloader
       </h1>
 
+      {/* Input + Button */}
       <div style={{ display: "flex", gap: "10px", marginBottom: "10px" }}>
         <input
           type="text"
-          placeholder="Enter Twitter/X URL"
+          placeholder="Enter Instagram URL"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           style={{
@@ -80,7 +75,7 @@ export default function TwitterDownloader() {
           onClick={handleDownload}
           style={{
             padding: "10px 20px",
-            background: "#007bff",
+            background: "#e1306c",
             color: "#fff",
             border: "none",
             borderRadius: "5px",
